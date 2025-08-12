@@ -31,6 +31,7 @@ from llamafactory.model import load_tokenizer
 if is_vllm_available():
     from vllm import LLM, SamplingParams
     from vllm.lora.request import LoRARequest
+    from vllm.sampling_params import GuidedDecodingParams
 
 
 def vllm_infer(
@@ -58,6 +59,7 @@ def vllm_infer(
     video_fps: float = 2.0,
     video_maxlen: int = 128,
     batch_size: int = 1024,
+    json_mode: bool = False,
 ):
     r"""Perform batch generation using vLLM engine, which supports tensor parallelism.
 
@@ -115,6 +117,8 @@ def vllm_infer(
     dataset_module = get_dataset(template_obj, model_args, data_args, training_args, "ppo", **tokenizer_module)
     train_dataset = dataset_module["train_dataset"]
 
+    guided = GuidedDecodingParams(json={"type": "object"}) if json_mode else None
+
     sampling_params = SamplingParams(
         repetition_penalty=generating_args.repetition_penalty or 1.0,  # repetition_penalty must > 0
         temperature=generating_args.temperature,
@@ -124,6 +128,7 @@ def vllm_infer(
         max_tokens=generating_args.max_new_tokens,
         skip_special_tokens=skip_special_tokens,
         seed=seed,
+        guided_decoding=guided,
     )
     if model_args.adapter_name_or_path is not None:
         lora_request = LoRARequest("default", 1, model_args.adapter_name_or_path[0])

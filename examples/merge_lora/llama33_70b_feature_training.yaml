@@ -1,0 +1,13 @@
+### Note: DO NOT use quantized model or quantization_bit when merging lora adapters
+
+### model
+model_name_or_path: meta-llama/Llama-3.3-70B-Instruct
+adapter_name_or_path: /home/l1ly/orcd/pool/output/feature_33_70b
+template: llama3
+trust_remote_code: true
+
+### export
+export_dir: /home/l1ly/orcd/pool/output/llama33_feature_70b_merged
+export_size: 5
+export_device: cpu  # choices: [cpu, auto]
+export_legacy_format: false

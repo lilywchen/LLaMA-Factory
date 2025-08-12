@@ -1,0 +1,13 @@
+[
+  {
+    "instruction": "Explain the meaning of the feature.",
+    "input": "value__variance_larger_than_standard_deviation",
+    "output": "Is variance higher than the standard deviation?"
+  },
+  {
+    "instruction": "What does this feature represent?",
+    "input": "value__abs_energy",
+    "output": "The absolute energy of the signal."
+  }
+]
+

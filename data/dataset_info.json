@@ -2,6 +2,21 @@
   "identity": {
     "file_name": "identity.json"
   },
+  "features": {
+    "file_name": "features.json"
+  },
+  "test_split": {
+    "file_name": "test_split.json"
+  },
+  "train_split":{
+    "file_name": "train_split.json"
+  },
+  "val_split":{
+    "file_name": "val_split.json"
+  },
+  "test_features": {
+    "file_name": "test_features.json"
+  },
   "alpaca_en_demo": {
     "file_name": "alpaca_en_demo.json"
   },

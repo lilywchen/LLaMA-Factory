@@ -1,3 +1,4 @@
+
 # Copyright 2025 HuggingFace Inc. and the LlamaFactory team.
 #
 # This code is inspired by the HuggingFace's transformers library.
@@ -26,6 +27,7 @@ from ...model import load_model, load_tokenizer
 from ..trainer_utils import create_modelcard_and_push
 from .metric import ComputeAccuracy, ComputeSimilarity, eval_logit_processor
 from .trainer import CustomSeq2SeqTrainer
+import numpy as np
 
 
 if TYPE_CHECKING:
@@ -64,14 +66,45 @@ def run_sft(
         compute_dtype=model_args.compute_dtype,
         **tokenizer_module,
     )
+ 
+    def compute_metrics(eval_preds):
+
+        predictions, labels = eval_preds
+        predictions = predictions.tolist()
+        labels = labels.tolist()
+        print("Type of predictions:", type(predictions))
+        print("Pred shape/sample:", getattr(predictions, 'shape', 'no shape'), predictions[0][:10])
+        print("Type of labels:", type(labels))
+        print("Label shape/sample:", getattr(labels, 'shape', 'no shape'), labels[0][:10])
+
+        
+        cleaned_preds = [[token for token in pred if token >= 0] for pred in predictions]
+        cleaned_labels = [[token for token in label if token!=-100] for label in labels]
+        decoded_preds = tokenizer.batch_decode(cleaned_preds, skip_special_tokens=True)
+        decoded_labels = tokenizer.batch_decode(cleaned_labels, skip_special_tokens=True)
+
+        decoded_preds = [p.strip() for p in decoded_preds]
+        decoded_labels = [l.strip() for l in decoded_labels]
+
+        # Optionally print a few examples
+        for i in range(3):
+            print(f"\nExample {i}")
+            print("Pred:", repr(decoded_preds[i]))
+            print("Label:", repr(decoded_labels[i]))
+
+        accuracy = sum(p == l for p, l in zip(decoded_preds, decoded_labels)) / len(decoded_preds)
+        return {"eval_accuracy": accuracy}
+
 
     # Metric utils
-    metric_module = {}
-    if training_args.predict_with_generate:
-        metric_module["compute_metrics"] = ComputeSimilarity(tokenizer=tokenizer)
-    elif finetuning_args.compute_accuracy:
-        metric_module["compute_metrics"] = ComputeAccuracy()
-        metric_module["preprocess_logits_for_metrics"] = eval_logit_processor
+    metric_module = {"compute_metrics": compute_metrics}
+
+    #metric_module = {}
+    #if training_args.predict_with_generate:
+       # metric_module["compute_metrics"] = ComputeSimilarity(tokenizer=tokenizer)
+    #elif finetuning_args.compute_accuracy:
+       # metric_module["compute_metrics"] = ComputeAccuracy()
+       # metric_module["preprocess_logits_for_metrics"] = eval_logit_processor
 
     # Keyword arguments for `model.generate`
     gen_kwargs = generating_args.to_dict(obey_generation_config=True)
